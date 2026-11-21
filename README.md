@@ -2,8 +2,7 @@
 
 A desktop project planner with a live Gantt chart. You edit tasks in a grid and the chart redraws as you type; you can save and open projects and export the whole chart as a PNG.
 
-Built with C# on .NET 11 and [Avalonia](https://avaloniaui.net) for Windows, macOS and Linux. This is a port of the original Flutter app, [matt-raffel-eb/ganttly](https://github.com/matt-raffel-eb/ganttly); both read and write the same `.ganttly` files.
-
+Built with C# on .NET 11 and [Avalonia](https://avaloniaui.net) for Windows, macOS and Linux.  
 ![The sample project](docs/images/sample.png)
 
 ## Repository layout

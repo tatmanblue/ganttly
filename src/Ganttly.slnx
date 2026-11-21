@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Project Path="Ganttly.Core/Ganttly.Core.csproj" />
+  <Project Path="Ganttly.App/Ganttly.App.csproj" />
+  <Project Path="Ganttly.Core.Tests/Ganttly.Core.Tests.csproj" />
+  <Project Path="Ganttly.App.Tests/Ganttly.App.Tests.csproj" />
+</Solution>

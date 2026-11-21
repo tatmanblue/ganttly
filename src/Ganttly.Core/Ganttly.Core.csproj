@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The model, the scheduling engine, the file format and the editing state.
+       No UI: everything here is plain .NET and tested on its own. -->
+  <PropertyGroup>
+    <RootNamespace>Ganttly</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The start-up example: an ordinary .ganttly file. -->
+    <EmbeddedResource Include="Samples/website-relaunch.ganttly" LogicalName="Ganttly.Samples.website-relaunch.ganttly" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ganttly.Core.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- UI tests: the app runs on Avalonia's headless platform with real (Skia) rendering. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1515;CA1707;CA1861</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <!-- Avalonia.Headless.XUnit 12.1 is built against xunit.v3 3.x; the 4.x extensibility API isn't compatible yet. -->
+    <PackageReference Include="xunit.v3" VersionOverride="3.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Ganttly.Model" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Ganttly.App/Ganttly.App.csproj" />
+  </ItemGroup>
+</Project>

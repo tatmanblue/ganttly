@@ -1,0 +1,17 @@
+<Project>
+  <!-- Shared by every project under src/. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Public API docs are welcome but not required. -->
+    <NoWarn>$(NoWarn);CA1002;CA1031;CA1032;CA1303;CA1305;CA1307;CA1309;CA1310;CA1311;CA1716;CA1724;CA1805;CA1819;CA1822;CA1848;CA2007;CA2227</NoWarn>
+    <Version>0.1.0</Version>
+    <Authors>Matt Raffel</Authors>
+    <Product>Ganttly</Product>
+    <Copyright>Copyright (c) 2026 Matt Raffel. MIT License.</Copyright>
+  </PropertyGroup>
+</Project>

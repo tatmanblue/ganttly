@@ -15,7 +15,7 @@ public sealed record DialogChoice(string Label, string Value, bool IsDefault = f
 /// </summary>
 public class DialogWindow : Window
 {
-    private readonly StackPanel _buttons = new() { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
+    private readonly StackPanel buttons = new() { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
 
     public DialogWindow(string title, Control body)
     {
@@ -35,7 +35,7 @@ public class DialogWindow : Window
             {
                 new TextBlock { Text = title, FontSize = 18, FontWeight = FontWeight.SemiBold },
                 body,
-                _buttons,
+                buttons,
             },
         };
     }
@@ -46,7 +46,7 @@ public class DialogWindow : Window
         var b = new Button { Content = label, IsDefault = isDefault, MinWidth = 80, HorizontalContentAlignment = HorizontalAlignment.Center };
         if (isDefault) b.Classes.Add("accent");
         b.Click += (_, _) => onClick();
-        _buttons.Children.Add(b);
+        buttons.Children.Add(b);
         return b;
     }
 

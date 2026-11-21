@@ -15,10 +15,10 @@ namespace Ganttly.State;
 /// </summary>
 public sealed class ProjectController
 {
-    private const int UndoLimit = 200;
+    private const int UNDO_LIMIT = 200;
 
-    private readonly List<Project> _undo = [];
-    private readonly List<Project> _redo = [];
+    private readonly List<Project> undoStack = [];
+    private readonly List<Project> redoStack = [];
 
     public ProjectController(Project? project = null)
     {
@@ -33,8 +33,8 @@ public sealed class ProjectController
     public Schedule Schedule { get; private set; }
     public string? FilePath { get; private set; }
     public bool IsDirty { get; private set; }
-    public bool CanUndo => _undo.Count > 0;
-    public bool CanRedo => _redo.Count > 0;
+    public bool CanUndo => undoStack.Count > 0;
+    public bool CanRedo => redoStack.Count > 0;
 
     /// <summary>The selected row index, or null.</summary>
     public int? Selected { get; private set; }
@@ -65,8 +65,8 @@ public sealed class ProjectController
     {
         Project = p;
         Schedule = Scheduler.Compute(p);
-        _undo.Clear();
-        _redo.Clear();
+        undoStack.Clear();
+        redoStack.Clear();
         FilePath = path;
         IsDirty = false;
         Selected = p.Tasks.Count == 0 ? null : 0;
@@ -77,9 +77,9 @@ public sealed class ProjectController
 
     private void Apply(Project next, int? select = null)
     {
-        _undo.Add(Project);
-        if (_undo.Count > UndoLimit) _undo.RemoveAt(0);
-        _redo.Clear();
+        undoStack.Add(Project);
+        if (undoStack.Count > UNDO_LIMIT) undoStack.RemoveAt(0);
+        redoStack.Clear();
         Set(next, select);
     }
 
@@ -101,19 +101,19 @@ public sealed class ProjectController
 
     public void Undo()
     {
-        if (_undo.Count == 0) return;
-        _redo.Add(Project);
-        var previous = _undo[^1];
-        _undo.RemoveAt(_undo.Count - 1);
+        if (undoStack.Count == 0) return;
+        redoStack.Add(Project);
+        var previous = undoStack[^1];
+        undoStack.RemoveAt(undoStack.Count - 1);
         Set(previous);
     }
 
     public void Redo()
     {
-        if (_redo.Count == 0) return;
-        _undo.Add(Project);
-        var next = _redo[^1];
-        _redo.RemoveAt(_redo.Count - 1);
+        if (redoStack.Count == 0) return;
+        undoStack.Add(Project);
+        var next = redoStack[^1];
+        redoStack.RemoveAt(redoStack.Count - 1);
         Set(next);
     }
 

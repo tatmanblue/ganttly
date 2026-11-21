@@ -11,32 +11,32 @@ namespace Ganttly.App.Gantt;
 /// </summary>
 public sealed class GanttHeaderView : Control
 {
-    private GanttLayout? _layout;
-    private double _offsetX;
+    private GanttLayout? layout;
+    private double offsetX;
 
     public GanttHeaderView()
     {
-        Height = GanttLayout.HeaderHeight;
+        Height = GanttLayout.HEADER_HEIGHT;
         ClipToBounds = true;
     }
 
     public GanttLayout? Layout
     {
-        get => _layout;
+        get => layout;
         set
         {
-            _layout = value;
+            layout = value;
             InvalidateVisual();
         }
     }
 
     public double OffsetX
     {
-        get => _offsetX;
+        get => offsetX;
         set
         {
-            if (_offsetX.Equals(value)) return;
-            _offsetX = value;
+            if (offsetX.Equals(value)) return;
+            offsetX = value;
             InvalidateVisual();
         }
     }
@@ -44,10 +44,10 @@ public sealed class GanttHeaderView : Control
     public override void Render(DrawingContext context)
     {
         context.FillRectangle(Brushes.White, new Rect(Bounds.Size));
-        if (_layout is null) return;
-        using (context.PushTransform(Matrix.CreateTranslation(-_offsetX, 0)))
+        if (layout is null) return;
+        using (context.PushTransform(Matrix.CreateTranslation(-offsetX, 0)))
         {
-            GanttRenderer.DrawHeader(context, _layout, _offsetX, _offsetX + Bounds.Width);
+            GanttRenderer.DrawHeader(context, layout, offsetX, offsetX + Bounds.Width);
         }
     }
 }
@@ -55,32 +55,32 @@ public sealed class GanttHeaderView : Control
 /// <summary>The rows on screen, inside the chart's scroll viewer. Its size is the whole chart.</summary>
 public sealed class GanttBodyView : Control
 {
-    private GanttLayout? _layout;
-    private int? _selected;
+    private GanttLayout? layout;
+    private int? selected;
 
     public GanttLayout? Layout
     {
-        get => _layout;
+        get => layout;
         set
         {
-            _layout = value;
+            layout = value;
             InvalidateVisual();
         }
     }
 
     public int? Selected
     {
-        get => _selected;
+        get => selected;
         set
         {
-            if (_selected == value) return;
-            _selected = value;
+            if (selected == value) return;
+            selected = value;
             InvalidateVisual();
         }
     }
 
     public override void Render(DrawingContext context)
     {
-        if (_layout is not null) GanttRenderer.DrawBody(context, _layout, Bounds.Height, _selected);
+        if (layout is not null) GanttRenderer.DrawBody(context, layout, Bounds.Height, selected);
     }
 }

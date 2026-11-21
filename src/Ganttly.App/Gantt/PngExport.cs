@@ -15,11 +15,11 @@ namespace Ganttly.App.Gantt;
 /// </summary>
 public static partial class PngExport
 {
-    private const double TitleHeight = 56, TableWidth = 520, StatusX = TableWidth - 250, Pad = 16;
+    private const double TITLE_HEIGHT = 56, TABLE_WIDTH = 520, STATUS_X = TABLE_WIDTH - 250, PAD = 16;
 
     /// <summary>The image size in device-independent pixels.</summary>
     public static Size SizeOf(GanttLayout layout) =>
-        new(Pad + TableWidth + layout.Width + Pad, TitleHeight + GanttLayout.HeaderHeight + layout.RowsHeight + Pad);
+        new(PAD + TABLE_WIDTH + layout.Width + PAD, TITLE_HEIGHT + GanttLayout.HEADER_HEIGHT + layout.RowsHeight + PAD);
 
     /// <summary>The PNG file's bytes, at <paramref name="pixelRatio"/> pixels per point (2: sharp on high-DPI screens and in print).</summary>
     public static byte[] Render(GanttLayout layout, double pixelRatio = 2)
@@ -50,44 +50,44 @@ public static partial class PngExport
         c.FillRectangle(Brushes.White, new Rect(size));
 
         // Title and dates.
-        GanttRenderer.DrawText(c, p.Name, new Point(Pad, 12), 18, bold: true);
+        GanttRenderer.DrawText(c, p.Name, new Point(PAD, 12), 18, bold: true);
         var late = s.IsLate;
         var summary = $"{Day(s.Start)} – {Day(s.Finish)}";
         if (p.Deadline is { } deadline) summary += $"   ·   Deadline {Day(deadline)}{(late ? "  (late)" : "")}";
-        GanttRenderer.DrawText(c, summary, new Point(Pad, 36), 11, late ? GanttColors.Deadline : GanttColors.Muted);
+        GanttRenderer.DrawText(c, summary, new Point(PAD, 36), 11, late ? GanttColors.Deadline : GanttColors.Muted);
 
         // Task table.
-        using (c.PushTransform(Matrix.CreateTranslation(Pad, TitleHeight)))
+        using (c.PushTransform(Matrix.CreateTranslation(PAD, TITLE_HEIGHT)))
         {
             GanttRenderer.DrawText(c, "Task", new Point(4, 26), 11, bold: true);
-            GanttRenderer.DrawText(c, "Status", new Point(StatusX, 26), 11, bold: true);
-            GanttRenderer.DrawText(c, "Start", new Point(TableWidth - 150, 26), 11, bold: true);
-            GanttRenderer.DrawText(c, "Finish", new Point(TableWidth - 76, 26), 11, bold: true);
+            GanttRenderer.DrawText(c, "Status", new Point(STATUS_X, 26), 11, bold: true);
+            GanttRenderer.DrawText(c, "Start", new Point(TABLE_WIDTH - 150, 26), 11, bold: true);
+            GanttRenderer.DrawText(c, "Finish", new Point(TABLE_WIDTH - 76, 26), 11, bold: true);
             var weekLine = new Pen(GanttColors.Brush(GanttColors.WeekLine));
             var gridLine = new Pen(GanttColors.Brush(GanttColors.GridLine));
-            c.DrawLine(weekLine, new Point(0, GanttLayout.HeaderHeight - 0.5), new Point(TableWidth, GanttLayout.HeaderHeight - 0.5));
+            c.DrawLine(weekLine, new Point(0, GanttLayout.HEADER_HEIGHT - 0.5), new Point(TABLE_WIDTH, GanttLayout.HEADER_HEIGHT - 0.5));
             for (var r = 0; r < p.Tasks.Count; r++)
             {
                 var t = p.Tasks[r];
                 var d = s[t.Id];
-                var y = GanttLayout.HeaderHeight + r * GanttLayout.RowHeight;
+                var y = GanttLayout.HEADER_HEIGHT + r * GanttLayout.ROW_HEIGHT;
                 var indent = 4 + t.OutlineLevel * 14.0;
                 var status = p.StatusAt(r);
                 var nameColor = d.Problem is not null ? GanttColors.Problem : status == WorkStatus.Cancelled ? GanttColors.Muted : GanttColors.Text;
-                GanttRenderer.DrawText(c, t.Name, new Point(indent, y + 7), 11, nameColor, bold: d.IsSummary, maxWidth: StatusX - 10 - indent);
-                GanttRenderer.DrawText(c, status.Label(), new Point(StatusX, y + 7), 11, GanttColors.ForStatus(status), bold: d.IsSummary);
-                GanttRenderer.DrawText(c, Day(d.Start), new Point(TableWidth - 150, y + 7), 11, bold: d.IsSummary);
-                GanttRenderer.DrawText(c, Day(d.Finish), new Point(TableWidth - 76, y + 7), 11, bold: d.IsSummary);
-                c.DrawLine(gridLine, new Point(0, y + GanttLayout.RowHeight - 0.5), new Point(TableWidth, y + GanttLayout.RowHeight - 0.5));
+                GanttRenderer.DrawText(c, t.Name, new Point(indent, y + 7), 11, nameColor, bold: d.IsSummary, maxWidth: STATUS_X - 10 - indent);
+                GanttRenderer.DrawText(c, status.Label(), new Point(STATUS_X, y + 7), 11, GanttColors.ForStatus(status), bold: d.IsSummary);
+                GanttRenderer.DrawText(c, Day(d.Start), new Point(TABLE_WIDTH - 150, y + 7), 11, bold: d.IsSummary);
+                GanttRenderer.DrawText(c, Day(d.Finish), new Point(TABLE_WIDTH - 76, y + 7), 11, bold: d.IsSummary);
+                c.DrawLine(gridLine, new Point(0, y + GanttLayout.ROW_HEIGHT - 0.5), new Point(TABLE_WIDTH, y + GanttLayout.ROW_HEIGHT - 0.5));
             }
         }
 
         // Chart.
-        using (c.PushTransform(Matrix.CreateTranslation(Pad + TableWidth, TitleHeight)))
+        using (c.PushTransform(Matrix.CreateTranslation(PAD + TABLE_WIDTH, TITLE_HEIGHT)))
         {
             GanttRenderer.DrawHeader(c, layout);
         }
-        using (c.PushTransform(Matrix.CreateTranslation(Pad + TableWidth, TitleHeight + GanttLayout.HeaderHeight)))
+        using (c.PushTransform(Matrix.CreateTranslation(PAD + TABLE_WIDTH, TITLE_HEIGHT + GanttLayout.HEADER_HEIGHT)))
         {
             GanttRenderer.DrawBody(c, layout, layout.RowsHeight);
         }

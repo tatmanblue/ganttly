@@ -11,11 +11,25 @@ namespace Ganttly.App;
 /// New, Open, Save, Save As and Export PNG, with the dialogs they need. A
 /// project opened or saved becomes the one the app reopens next time.
 /// </summary>
-public sealed class FileActions(Window owner, ProjectController controller, AppSettings? settings, Action<string>? notify = null)
+public sealed class FileActions
 {
+    private readonly Window owner;
+    private readonly ProjectController controller;
+    private readonly AppSettings? settings;
+    private readonly Action<string>? notify;
+
+    /// <param name="notify">Shows a short message (e.g. "Exported plan.png").</param>
+    public FileActions(Window owner, ProjectController controller, AppSettings? settings, Action<string>? notify = null)
+    {
+        this.owner = owner;
+        this.controller = controller;
+        this.settings = settings;
+        this.notify = notify;
+    }
+
     private static readonly FilePickerFileType ProjectType = new("Ganttly project")
     {
-        Patterns = [$"*.{ProjectFile.Extension}"],
+        Patterns = [$"*.{ProjectFile.EXTENSION}"],
         AppleUniformTypeIdentifiers = ["public.json", "public.data"],
         MimeTypes = ["application/json"],
     };
@@ -74,13 +88,13 @@ public sealed class FileActions(Window owner, ProjectController controller, AppS
         var file = await Storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Save project",
-            SuggestedFileName = $"{PngExport.SafeName(controller.Project.Name)}.{ProjectFile.Extension}",
-            DefaultExtension = ProjectFile.Extension,
+            SuggestedFileName = $"{PngExport.SafeName(controller.Project.Name)}.{ProjectFile.EXTENSION}",
+            DefaultExtension = ProjectFile.EXTENSION,
             FileTypeChoices = [ProjectType],
             ShowOverwritePrompt = true,
         });
         if (file?.TryGetLocalPath() is not { } path) return false;
-        if (!path.EndsWith($".{ProjectFile.Extension}", StringComparison.OrdinalIgnoreCase)) path += $".{ProjectFile.Extension}";
+        if (!path.EndsWith($".{ProjectFile.EXTENSION}", StringComparison.OrdinalIgnoreCase)) path += $".{ProjectFile.EXTENSION}";
         return await Write(path);
     }
 

@@ -14,20 +14,20 @@ namespace Ganttly.App.Dialogs;
 /// <summary>Project name, start, deadline and holidays.</summary>
 public sealed partial class ProjectSettingsDialog : DialogWindow
 {
-    private readonly ProjectController _controller;
-    private readonly TextBox _name;
-    private readonly CalendarDatePicker _start;
-    private readonly CalendarDatePicker _deadline;
-    private readonly TextBox _holidays;
-    private readonly TextBlock _holidayError;
+    private readonly ProjectController controller;
+    private readonly TextBox nameBox;
+    private readonly CalendarDatePicker startPicker;
+    private readonly CalendarDatePicker deadlinePicker;
+    private readonly TextBox holidaysBox;
+    private readonly TextBlock holidayError;
 
     public ProjectSettingsDialog(ProjectController controller) : base("Project settings", new StackPanel())
     {
-        _controller = controller;
+        this.controller = controller;
         var p = controller.Project;
-        _name = new TextBox { Text = p.Name, Width = 420 };
-        _start = DatePicker(p.Start);
-        _deadline = DatePicker(p.Deadline);
+        nameBox = new TextBox { Text = p.Name, Width = 420 };
+        startPicker = DatePicker(p.Start);
+        deadlinePicker = DatePicker(p.Deadline);
         var clearDeadline = new Button
         {
             Content = new MaterialIcon { Kind = MaterialIconKind.Close, Width = 16, Height = 16 },
@@ -35,8 +35,8 @@ public sealed partial class ProjectSettingsDialog : DialogWindow
             VerticalAlignment = VerticalAlignment.Center,
         };
         ToolTip.SetTip(clearDeadline, "No deadline");
-        clearDeadline.Click += (_, _) => _deadline.SelectedDate = null;
-        _holidays = new TextBox
+        clearDeadline.Click += (_, _) => deadlinePicker.SelectedDate = null;
+        holidaysBox = new TextBox
         {
             Text = string.Join("\n", p.Holidays.Order().Select(ProjectFile.FormatDate)),
             AcceptsReturn = true,
@@ -45,22 +45,22 @@ public sealed partial class ProjectSettingsDialog : DialogWindow
             Width = 420,
             TextWrapping = TextWrapping.NoWrap,
         };
-        _holidayError = new TextBlock { Foreground = GanttColors.Brush(GanttColors.Problem), IsVisible = false, FontSize = 12 };
+        holidayError = new TextBlock { Foreground = GanttColors.Brush(GanttColors.Problem), IsVisible = false, FontSize = 12 };
 
         var body = (StackPanel)((StackPanel)Content!).Children[1];
         body.Spacing = 10;
-        body.Children.Add(Labelled("Name", _name));
-        body.Children.Add(Labelled("Start", _start));
-        body.Children.Add(Labelled("Deadline", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _deadline, clearDeadline } }));
+        body.Children.Add(Labelled("Name", nameBox));
+        body.Children.Add(Labelled("Start", startPicker));
+        body.Children.Add(Labelled("Deadline", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { deadlinePicker, clearDeadline } }));
         body.Children.Add(new StackPanel
         {
             Spacing = 4,
             Children =
             {
                 new TextBlock { Text = "Holidays (one date per line, e.g. 2026-11-26)" },
-                _holidays,
+                holidaysBox,
                 new TextBlock { Text = "Weekends are always non-working.", FontSize = 12, Foreground = GanttColors.Brush(GanttColors.Muted) },
-                _holidayError,
+                holidayError,
             },
         });
 
@@ -99,18 +99,18 @@ public sealed partial class ProjectSettingsDialog : DialogWindow
 
     private void Save()
     {
-        var start = _start.SelectedDate is { } s ? DateOnly.FromDateTime(s) : _controller.Project.Start;
-        var holidays = ParseHolidays(_holidays.Text ?? "", start);
+        var start = startPicker.SelectedDate is { } s ? DateOnly.FromDateTime(s) : controller.Project.Start;
+        var holidays = ParseHolidays(holidaysBox.Text ?? "", start);
         if (holidays is null)
         {
-            _holidayError.Text = "Each line must be a date such as 2026-11-26 or 11/26.";
-            _holidayError.IsVisible = true;
+            holidayError.Text = "Each line must be a date such as 2026-11-26 or 11/26.";
+            holidayError.IsVisible = true;
             return;
         }
-        var name = (_name.Text ?? "").Trim();
-        DateOnly? deadline = _deadline.SelectedDate is { } dl ? DateOnly.FromDateTime(dl) : null;
-        _controller.UpdateProject(
-            name: name.Length == 0 ? _controller.Project.Name : name,
+        var name = (nameBox.Text ?? "").Trim();
+        DateOnly? deadline = deadlinePicker.SelectedDate is { } dl ? DateOnly.FromDateTime(dl) : null;
+        controller.UpdateProject(
+            name: name.Length == 0 ? controller.Project.Name : name,
             start: start,
             deadline: deadline,
             clearDeadline: deadline is null,

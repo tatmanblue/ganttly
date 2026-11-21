@@ -9,14 +9,14 @@ namespace Ganttly.App.Tests;
 
 public sealed class GridResizeTests : IDisposable
 {
-    private readonly string _tmp = Directory.CreateTempSubdirectory("ganttly_grid_").FullName;
-    private readonly AppSettings _settings;
+    private readonly string tmp = Directory.CreateTempSubdirectory("ganttly_grid_").FullName;
+    private readonly AppSettings settings;
 
-    public GridResizeTests() => _settings = new AppSettings(Path.Combine(_tmp, "settings"));
+    public GridResizeTests() => settings = new AppSettings(Path.Combine(tmp, "settings"));
 
-    public void Dispose() => Directory.Delete(_tmp, recursive: true);
+    public void Dispose() => Directory.Delete(tmp, recursive: true);
 
-    private MainWindow Open(double width = 1600) => TestApp.Open(settings: _settings, width: width);
+    private MainWindow Open(double width = 1600) => TestApp.Open(settings: settings, width: width);
 
     private static double ColumnWidth(MainWindow w, GridColumn c) => w.Find<Panel>($"header-{GridColumns.Key(c)}").Bounds.Width;
 
@@ -29,7 +29,7 @@ public sealed class GridResizeTests : IDisposable
         return Math.Max(0, s.Extent.Width - s.Viewport.Width);
     }
 
-    private double? SavedColumn(string name) => _settings.GridColumns?[name] is JsonValue v ? (double)v : null;
+    private double? SavedColumn(string name) => settings.GridColumns?[name] is JsonValue v ? (double)v : null;
 
     [AvaloniaFact]
     public void Dragging_a_column_edge_resizes_it_and_moves_the_chart_double_click_resets_it()
@@ -69,12 +69,12 @@ public sealed class GridResizeTests : IDisposable
         w.Drag(w.Find<ResizeHandle>("grid-divider"), -300);
         Assert.Equal(full - 300, ChartLeft(w));
         Assert.Equal(300, GridHScrollMax(w), 0);
-        Assert.NotNull(_settings.GridWidth);
+        Assert.NotNull(settings.GridWidth);
 
         // The grid never gets wider than its columns.
         w.Drag(w.Find<ResizeHandle>("grid-divider"), 900);
         Assert.Equal(full, ChartLeft(w));
-        Assert.Null(_settings.GridWidth); // back to following the columns
+        Assert.Null(settings.GridWidth); // back to following the columns
 
         w.Drag(w.Find<ResizeHandle>("grid-divider"), -300);
         w.DoubleClick(w.Find<ResizeHandle>("grid-divider"));
@@ -96,7 +96,7 @@ public sealed class GridResizeTests : IDisposable
     [AvaloniaFact]
     public void Saved_widths_come_back_on_the_next_start()
     {
-        _settings.RememberGrid(new Dictionary<string, double> { ["name"] = 420, ["links"] = 90 }, 500);
+        settings.RememberGrid(new Dictionary<string, double> { ["name"] = 420, ["links"] = 90 }, 500);
         var w = Open();
         Assert.Equal(420, ColumnWidth(w, GridColumn.Name));
         Assert.Equal(90, ColumnWidth(w, GridColumn.Links));

@@ -50,9 +50,9 @@ public class StatusChartTests
         }
 
         var s = layout.Schedule;
-        double Mid(int id) => layout.X(s[id].Start) + layout.DayWidth / 2;
-        static double RowY(int r) => r * GanttLayout.RowHeight + GanttLayout.RowHeight / 2;
-        double End(int id) => layout.X(s[id].Finish) + layout.DayWidth;
+        double Mid(int id) => layout.XOf(s[id].Start) + layout.DayWidth / 2;
+        static double RowY(int r) => r * GanttLayout.ROW_HEIGHT + GanttLayout.ROW_HEIGHT / 2;
+        double End(int id) => layout.XOf(s[id].Finish) + layout.DayWidth;
 
         // Each top-level task starts a new colour.
         Assert.Equal(GanttColors.Palette[0], At(Mid(1), RowY(0) - 4));

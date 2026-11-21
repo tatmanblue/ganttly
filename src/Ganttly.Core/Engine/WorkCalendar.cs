@@ -1,12 +1,17 @@
 namespace Ganttly.Engine;
 
 /// <summary>Working-day arithmetic: Monday to Friday, minus the project's holidays.</summary>
-public sealed class WorkCalendar(IEnumerable<DateOnly> holidays)
+public sealed class WorkCalendar
 {
-    private readonly HashSet<DateOnly> _holidays = [.. holidays];
+    private readonly HashSet<DateOnly> holidays;
+
+    public WorkCalendar(IEnumerable<DateOnly> holidays)
+    {
+        this.holidays = [.. holidays];
+    }
 
     public bool IsWorkday(DateOnly d) =>
-        d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !_holidays.Contains(d);
+        d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !holidays.Contains(d);
 
     /// <summary><paramref name="d"/> if it is a working day, else the next one.</summary>
     public DateOnly OnOrAfter(DateOnly d)

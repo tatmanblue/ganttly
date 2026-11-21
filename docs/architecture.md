@@ -65,6 +65,16 @@ Kept few, with versions in one place (`src/Directory.Packages.props`):
 
 Build settings shared by every project are in `src/Directory.Build.props`: `net11.0`, nullable on, the recommended .NET analyzers, and warnings as errors.
 
+## Code style
+
+Beyond the usual C# conventions (and the analyzers, which treat warnings as errors):
+
+- Private and protected fields have no `_` prefix: `gridScroll`, not `_gridScroll`. Where a parameter has the same name as a field, the field is written `this.name` (typically in constructors: `this.settings = settings`).
+- No single-character member names (fields, properties, methods, constants). Method parameters and locals may be short (`Color c`, `var d`).
+- Constants (`const`, at class level or in a method) are UPPER_SNAKE_CASE: `GanttLayout.ROW_HEIGHT`, `MIN_CHART_WIDTH`. `static readonly` values keep PascalCase. Analyzer rule CA1707 (no underscores in names) is off for this reason.
+- Each enum is in its own file (`WorkStatus.cs`, `GridColumn.cs`).
+- Classes use regular constructors rather than primary constructors; records keep their positional form.
+
 ## Tests
 
 - `Ganttly.Core.Tests`: the calendar, the scheduler (hand-worked dates, the sample plan, a holiday week), statuses, the controller's edits and undo, the file format, start-up and settings.

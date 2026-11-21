@@ -23,47 +23,6 @@ public readonly record struct Dependency(int TaskId, int LagDays = 0)
 }
 
 /// <summary>
-/// Where a task stands. A summary's status is worked out from the tasks under
-/// it (<see cref="Project.StatusAt"/>); its own is ignored.
-/// </summary>
-public enum WorkStatus
-{
-    NotStarted,
-    Started,
-    Done,
-    Cancelled,
-}
-
-public static class WorkStatusText
-{
-    public static string Label(this WorkStatus s) => s switch
-    {
-        WorkStatus.Started => "Started",
-        WorkStatus.Done => "Done",
-        WorkStatus.Cancelled => "Cancelled",
-        _ => "Not started",
-    };
-
-    /// <summary>The file's value: notStarted, started, done or cancelled.</summary>
-    public static string ToJson(this WorkStatus s) => s switch
-    {
-        WorkStatus.Started => "started",
-        WorkStatus.Done => "done",
-        WorkStatus.Cancelled => "cancelled",
-        _ => "notStarted",
-    };
-
-    /// <summary>Reads the file's value; anything else reads as <see cref="WorkStatus.NotStarted"/>.</summary>
-    public static WorkStatus FromJson(string? v) => v switch
-    {
-        "started" => WorkStatus.Started,
-        "done" => WorkStatus.Done,
-        "cancelled" => WorkStatus.Cancelled,
-        _ => WorkStatus.NotStarted,
-    };
-}
-
-/// <summary>
 /// One row of the plan. A task followed by rows with a deeper
 /// <see cref="OutlineLevel"/> is a summary: its dates come from those rows, and
 /// its own duration is ignored. A leaf with <see cref="DurationDays"/> 0 is a

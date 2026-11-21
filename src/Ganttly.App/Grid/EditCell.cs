@@ -12,8 +12,8 @@ namespace Ganttly.App.Grid;
 /// </summary>
 public sealed class EditCell : TextBox
 {
-    private string _value = "";
-    private IDisposable? _flash;
+    private string currentValue = "";
+    private IDisposable? flash;
 
     public EditCell()
     {
@@ -34,10 +34,10 @@ public sealed class EditCell : TextBox
     /// <summary>The value shown. While the cell is being edited the text being typed is kept.</summary>
     public string Value
     {
-        get => _value;
+        get => currentValue;
         set
         {
-            _value = value;
+            currentValue = value;
             if (!IsFocused) Text = value;
         }
     }
@@ -46,17 +46,17 @@ public sealed class EditCell : TextBox
     public void Commit()
     {
         var text = Text ?? "";
-        if (text == _value) return;
+        if (text == currentValue) return;
         if (OnCommit(text))
         {
             // The controller has updated Value by now; show it in its usual form.
-            Text = _value;
+            Text = currentValue;
             return;
         }
-        Text = _value;
+        Text = currentValue;
         Classes.Add("bad");
-        _flash?.Dispose();
-        _flash = DispatcherTimer.RunOnce(() => Classes.Remove("bad"), TimeSpan.FromMilliseconds(900));
+        flash?.Dispose();
+        flash = DispatcherTimer.RunOnce(() => Classes.Remove("bad"), TimeSpan.FromMilliseconds(900));
     }
 
     protected override void OnGotFocus(FocusChangedEventArgs e)
@@ -81,7 +81,7 @@ public sealed class EditCell : TextBox
         }
         if (e.KeyModifiers == KeyModifiers.None && e.Key == Key.Escape)
         {
-            Text = _value;
+            Text = currentValue;
             e.Handled = true;
             return;
         }

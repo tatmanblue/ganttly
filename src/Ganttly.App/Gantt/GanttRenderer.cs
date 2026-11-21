@@ -19,8 +19,8 @@ public static class GanttRenderer
 
     private static readonly string[] Months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    private static IImmutableSolidColorBrush B(Color c) => GanttColors.Brush(c);
-    private static ImmutablePen P(Color c, double thickness = 1) => new(GanttColors.Brush(c), thickness);
+    private static IImmutableSolidColorBrush BrushOf(Color c) => GanttColors.Brush(c);
+    private static ImmutablePen PenOf(Color c, double thickness = 1) => new(GanttColors.Brush(c), thickness);
 
     /// <summary>
     /// The date header: month names over weekday letters and day numbers. Only
@@ -30,8 +30,8 @@ public static class GanttRenderer
     {
         var cal = l.Schedule.Calendar;
         var deadline = l.Schedule.Project.Deadline;
-        const double h = GanttLayout.HeaderHeight;
-        ctx.FillRectangle(Brushes.White, new Rect(0, 0, l.Width, h));
+        const double HEIGHT = GanttLayout.HEADER_HEIGHT;
+        ctx.FillRectangle(Brushes.White, new Rect(0, 0, l.Width, HEIGHT));
         var (first, last) = VisibleDays(l, fromX, toX);
         // The month label of the first visible day, so a month that started off-screen is still named.
         var labelled = false;
@@ -39,17 +39,17 @@ public static class GanttRenderer
         {
             var d = l.DayAt(i);
             var x = i * l.DayWidth;
-            if (!cal.IsWorkday(d)) ctx.FillRectangle(B(GanttColors.Weekend), new Rect(x, 18, l.DayWidth, h - 18));
+            if (!cal.IsWorkday(d)) ctx.FillRectangle(BrushOf(GanttColors.Weekend), new Rect(x, 18, l.DayWidth, HEIGHT - 18));
             var isDeadline = deadline == d;
-            if (isDeadline) ctx.FillRectangle(B(GanttColors.Deadline.WithAlpha(0.18)), new Rect(x, 18, l.DayWidth, h - 18));
+            if (isDeadline) ctx.FillRectangle(BrushOf(GanttColors.Deadline.WithAlpha(0.18)), new Rect(x, 18, l.DayWidth, HEIGHT - 18));
             if (i == 0 || d.Day == 1 || !labelled)
             {
                 var labelX = d.Day == 1 || i == 0 ? x : Math.Max(x, fromX);
-                if (d.Day == 1 || i == 0 || labelX + 60 < l.X(new DateOnly(d.Year, d.Month, 1).AddMonths(1)))
+                if (d.Day == 1 || i == 0 || labelX + 60 < l.XOf(new DateOnly(d.Year, d.Month, 1).AddMonths(1)))
                 {
                     DrawText(ctx, $"{Months[d.Month - 1]} {d.Year}", new Point(labelX + 3, 2), 11, bold: true);
                 }
-                if (i != 0 && d.Day == 1) ctx.DrawLine(P(GanttColors.WeekLine), new Point(x, 0), new Point(x, 18));
+                if (i != 0 && d.Day == 1) ctx.DrawLine(PenOf(GanttColors.WeekLine), new Point(x, 0), new Point(x, 18));
                 labelled = true;
             }
             var style = isDeadline ? GanttColors.Deadline : d == l.Today ? GanttColors.Text : GanttColors.Muted;
@@ -62,7 +62,7 @@ public static class GanttRenderer
                     style, center: wide, bold: d == l.Today);
             }
         }
-        ctx.DrawLine(P(GanttColors.WeekLine), new Point(0, h - 0.5), new Point(l.Width, h - 0.5));
+        ctx.DrawLine(PenOf(GanttColors.WeekLine), new Point(0, HEIGHT - 0.5), new Point(l.Width, HEIGHT - 0.5));
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public static class GanttRenderer
         var s = l.Schedule;
         var p = s.Project;
         height = Math.Max(height, l.RowsHeight);
-        const double rh = GanttLayout.RowHeight;
+        const double ROW = GanttLayout.ROW_HEIGHT;
         ctx.FillRectangle(Brushes.White, new Rect(0, 0, l.Width, height));
 
         // Non-working days and the deadline column.
@@ -82,17 +82,17 @@ public static class GanttRenderer
         {
             var d = l.DayAt(i);
             var x = i * l.DayWidth;
-            if (!s.Calendar.IsWorkday(d)) ctx.FillRectangle(B(GanttColors.Weekend), new Rect(x, 0, l.DayWidth, height));
-            if (d.DayOfWeek == DayOfWeek.Monday) ctx.DrawLine(P(GanttColors.GridLine), new Point(x, 0), new Point(x, height));
-            if (p.Deadline == d) ctx.FillRectangle(B(GanttColors.Deadline.WithAlpha(0.12)), new Rect(x, 0, l.DayWidth, height));
+            if (!s.Calendar.IsWorkday(d)) ctx.FillRectangle(BrushOf(GanttColors.Weekend), new Rect(x, 0, l.DayWidth, height));
+            if (d.DayOfWeek == DayOfWeek.Monday) ctx.DrawLine(PenOf(GanttColors.GridLine), new Point(x, 0), new Point(x, height));
+            if (p.Deadline == d) ctx.FillRectangle(BrushOf(GanttColors.Deadline.WithAlpha(0.12)), new Rect(x, 0, l.DayWidth, height));
         }
 
         // Row lines and the selected row.
         for (var r = 0; r < p.Tasks.Count; r++)
         {
-            var y = r * rh;
-            if (r == selected) ctx.FillRectangle(B(GanttColors.Selected), new Rect(0, y, l.Width, rh));
-            ctx.DrawLine(P(GanttColors.GridLine), new Point(0, y + rh - 0.5), new Point(l.Width, y + rh - 0.5));
+            var y = r * ROW;
+            if (r == selected) ctx.FillRectangle(BrushOf(GanttColors.Selected), new Rect(0, y, l.Width, ROW));
+            ctx.DrawLine(PenOf(GanttColors.GridLine), new Point(0, y + ROW - 0.5), new Point(l.Width, y + ROW - 0.5));
         }
 
         DrawLinks(ctx, l);
@@ -105,17 +105,17 @@ public static class GanttRenderer
             if (t.OutlineLevel == 0) block++;
             var colour = GanttColors.Palette[Math.Max(block, 0) % GanttColors.Palette.Count];
             var d = s[t.Id];
-            var y = r * rh;
-            var cy = y + rh / 2;
+            var y = r * ROW;
+            var cy = y + ROW / 2;
             // Status (leaves only): Done gets a tick after the bar; Cancelled is a
             // dashed outline with no fill.
             var status = d.IsSummary ? WorkStatus.NotStarted : t.Status;
             bool done = status == WorkStatus.Done, cancelled = status == WorkStatus.Cancelled;
             if (d.IsMilestone)
             {
-                var c = new Point(l.X(d.Start) + l.DayWidth / 2, cy);
+                var c = new Point(l.XOf(d.Start) + l.DayWidth / 2, cy);
                 if (cancelled) ctx.DrawGeometry(null, Dashed(GanttColors.Muted), Diamond(c, 6));
-                else ctx.DrawGeometry(B(d.Problem is null ? colour : GanttColors.Problem), null, Diamond(c, 6));
+                else ctx.DrawGeometry(BrushOf(d.Problem is null ? colour : GanttColors.Problem), null, Diamond(c, 6));
                 var textX = c.X + 10;
                 if (done)
                 {
@@ -125,11 +125,11 @@ public static class GanttRenderer
                 DrawText(ctx, t.Name, new Point(textX, y + 7), 10, GanttColors.Muted);
                 continue;
             }
-            var left = l.X(d.Start);
-            var right = l.X(d.Finish) + l.DayWidth;
+            var left = l.XOf(d.Start);
+            var right = l.XOf(d.Finish) + l.DayWidth;
             if (d.IsSummary)
             {
-                ctx.FillRectangle(B(GanttColors.Summary), new Rect(left, y + 9, right - left, 6));
+                ctx.FillRectangle(BrushOf(GanttColors.Summary), new Rect(left, y + 9, right - left, 6));
                 var caps = new StreamGeometry();
                 using (var g = caps.Open())
                 {
@@ -142,42 +142,42 @@ public static class GanttRenderer
                     g.LineTo(new Point(right, y + 21));
                     g.EndFigure(true);
                 }
-                ctx.DrawGeometry(B(GanttColors.Summary), null, caps);
+                ctx.DrawGeometry(BrushOf(GanttColors.Summary), null, caps);
             }
             else
             {
-                var bar = new Rect(left, y + 6, right - left, rh - 12);
+                var bar = new Rect(left, y + 6, right - left, ROW - 12);
                 if (cancelled)
                 {
                     ctx.DrawRectangle(null, Dashed(GanttColors.Muted), bar, 3, 3);
                 }
                 else
                 {
-                    ctx.DrawRectangle(B(colour.WithAlpha(0.28)), null, bar, 3, 3);
+                    ctx.DrawRectangle(BrushOf(colour.WithAlpha(0.28)), null, bar, 3, 3);
                     // Working-day segments only, so a bar breaks over weekends and holidays.
                     for (var day = d.Start; day <= d.Finish; day = day.AddDays(1))
                     {
-                        if (s.Calendar.IsWorkday(day)) ctx.FillRectangle(B(colour), new Rect(l.X(day), y + 6, l.DayWidth, rh - 12));
+                        if (s.Calendar.IsWorkday(day)) ctx.FillRectangle(BrushOf(colour), new Rect(l.XOf(day), y + 6, l.DayWidth, ROW - 12));
                     }
                 }
                 if (done) DrawTick(ctx, new Point(right + 4, cy));
                 if (t.PercentComplete > 0 && !done && !cancelled)
                 {
                     var w = (right - left) * t.PercentComplete / 100;
-                    ctx.FillRectangle(B(Colors.Black.WithAlpha(0.35)), new Rect(left, y + 12, w, 4));
+                    ctx.FillRectangle(BrushOf(Colors.Black.WithAlpha(0.35)), new Rect(left, y + 12, w, 4));
                 }
             }
             if (d.Problem is not null)
             {
-                ctx.DrawRectangle(null, P(GanttColors.Problem, 1.5), new Rect(left - 2, y + 4, right - left + 4, rh - 8), 4, 4);
+                ctx.DrawRectangle(null, PenOf(GanttColors.Problem, 1.5), new Rect(left - 2, y + 4, right - left + 4, ROW - 8), 4, 4);
             }
         }
 
         // Today: a faint dotted line through the middle of its column.
-        var tx = l.X(l.Today) + l.DayWidth / 2;
+        var tx = l.XOf(l.Today) + l.DayWidth / 2;
         if (tx >= 0 && tx <= l.Width)
         {
-            ctx.DrawLine(new ImmutablePen(B(GanttColors.Today), 1, new ImmutableDashStyle([3, 3], 0)), new Point(tx, 0), new Point(tx, height));
+            ctx.DrawLine(new ImmutablePen(BrushOf(GanttColors.Today), 1, new ImmutableDashStyle([3, 3], 0)), new Point(tx, 0), new Point(tx, height));
         }
     }
 
@@ -185,8 +185,8 @@ public static class GanttRenderer
     {
         var s = l.Schedule;
         var p = s.Project;
-        const double rh = GanttLayout.RowHeight;
-        var pen = P(GanttColors.Link);
+        const double ROW = GanttLayout.ROW_HEIGHT;
+        var pen = PenOf(GanttColors.Link);
         var rowOf = new Dictionary<int, int>();
         for (var r = 0; r < p.Tasks.Count; r++) rowOf.TryAdd(p.Tasks[r].Id, r);
         for (var r = 0; r < p.Tasks.Count; r++)
@@ -197,10 +197,10 @@ public static class GanttRenderer
             {
                 if (!rowOf.TryGetValue(dep.TaskId, out var fromRow) || dep.TaskId == t.Id) continue;
                 var from = s[dep.TaskId];
-                var x1 = from.IsMilestone ? l.X(from.Finish) + l.DayWidth / 2 + 6 : l.X(from.Finish) + l.DayWidth;
-                var y1 = fromRow * rh + rh / 2;
-                var x2 = to.IsMilestone ? l.X(to.Start) + l.DayWidth / 2 - 6 : l.X(to.Start);
-                var y2 = r * rh + rh / 2;
+                var x1 = from.IsMilestone ? l.XOf(from.Finish) + l.DayWidth / 2 + 6 : l.XOf(from.Finish) + l.DayWidth;
+                var y1 = fromRow * ROW + ROW / 2;
+                var x2 = to.IsMilestone ? l.XOf(to.Start) + l.DayWidth / 2 - 6 : l.XOf(to.Start);
+                var y2 = r * ROW + ROW / 2;
                 var path = new StreamGeometry();
                 using (var g = path.Open())
                 {
@@ -213,7 +213,7 @@ public static class GanttRenderer
                     else
                     {
                         // The successor starts before the predecessor's bar ends: go round.
-                        var yMid = y2 > y1 ? r * rh : (r + 1) * rh;
+                        var yMid = y2 > y1 ? r * ROW : (r + 1) * ROW;
                         g.LineTo(new Point(x1 + 4, yMid));
                         g.LineTo(new Point(x2 - 6, yMid));
                         g.LineTo(new Point(x2 - 6, y2));
@@ -230,7 +230,7 @@ public static class GanttRenderer
                     g.LineTo(new Point(x2 - 5, y2 + 3.5));
                     g.EndFigure(true);
                 }
-                ctx.DrawGeometry(B(GanttColors.Link), null, head);
+                ctx.DrawGeometry(BrushOf(GanttColors.Link), null, head);
             }
         }
     }
@@ -265,18 +265,18 @@ public static class GanttRenderer
             g.LineTo(new Point(at.X + 9, at.Y - 4));
             g.EndFigure(false);
         }
-        ctx.DrawGeometry(null, new ImmutablePen(B(GanttColors.Done), 2, null, PenLineCap.Round, PenLineJoin.Round), tick);
+        ctx.DrawGeometry(null, new ImmutablePen(BrushOf(GanttColors.Done), 2, null, PenLineCap.Round, PenLineJoin.Round), tick);
     }
 
     /// <summary>A dashed outline: a cancelled task.</summary>
-    private static ImmutablePen Dashed(Color c) => new(B(c), 1.2, new ImmutableDashStyle([4 / 1.2, 3 / 1.2], 0));
+    private static ImmutablePen Dashed(Color c) => new(BrushOf(c), 1.2, new ImmutableDashStyle([4 / 1.2, 3 / 1.2], 0));
 
     /// <summary>One line of text with its top-left at <paramref name="at"/> (or its top-centre with <paramref name="center"/>), cut with … past <paramref name="maxWidth"/>.</summary>
     public static void DrawText(DrawingContext ctx, string text, Point at, double size, Color? color = null,
         bool bold = false, bool center = false, double? maxWidth = null)
     {
         var ft = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, bold ? Bold : Regular, size,
-            B(color ?? GanttColors.Text))
+            BrushOf(color ?? GanttColors.Text))
         {
             MaxLineCount = 1,
         };

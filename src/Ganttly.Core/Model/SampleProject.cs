@@ -9,13 +9,13 @@ namespace Ganttly.Model;
 /// </summary>
 public static class SampleProject
 {
-    private const string ResourceName = "Ganttly.Samples.website-relaunch.ganttly";
+    private const string RESOURCE_NAME = "Ganttly.Samples.website-relaunch.ganttly";
 
     /// <summary>The sample file's text.</summary>
     public static string Text()
     {
-        using var stream = typeof(SampleProject).Assembly.GetManifestResourceStream(ResourceName)
-            ?? throw new InvalidOperationException($"Missing resource {ResourceName}.");
+        using var stream = typeof(SampleProject).Assembly.GetManifestResourceStream(RESOURCE_NAME)
+            ?? throw new InvalidOperationException($"Missing resource {RESOURCE_NAME}.");
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

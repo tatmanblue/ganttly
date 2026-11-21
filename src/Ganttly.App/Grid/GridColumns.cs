@@ -3,27 +3,15 @@ using System.Text.Json.Nodes;
 
 namespace Ganttly.App.Grid;
 
-/// <summary>The task grid's columns.</summary>
-public enum GridColumn
-{
-    Id,
-    Name,
-    Status,
-    Days,
-    Start,
-    Finish,
-    Links,
-}
-
 /// <summary>
 /// Column widths of the task grid. All but <see cref="GridColumn.Id"/> can be
 /// resized. Kept in <c>settings.json</c>, keyed by the column's name.
 /// </summary>
 public sealed class GridColumns
 {
-    private readonly FrozenDictionary<GridColumn, double> _widths;
+    private readonly FrozenDictionary<GridColumn, double> widths;
 
-    private GridColumns(IDictionary<GridColumn, double> widths) => _widths = widths.ToFrozenDictionary();
+    private GridColumns(IDictionary<GridColumn, double> widths) => this.widths = widths.ToFrozenDictionary();
 
     /// <summary>The default widths.</summary>
     public static GridColumns Defaults { get; } = new(new Dictionary<GridColumn, double>
@@ -49,10 +37,10 @@ public sealed class GridColumns
         [GridColumn.Links] = 50,
     }.ToFrozenDictionary();
 
-    public double this[GridColumn c] => _widths[c];
+    public double this[GridColumn c] => widths[c];
 
     /// <summary>All the columns together.</summary>
-    public double Width => _widths.Values.Sum();
+    public double Width => widths.Values.Sum();
 
     public static bool Resizable(GridColumn c) => c != GridColumn.Id;
 
@@ -64,7 +52,7 @@ public sealed class GridColumns
     {
         if (!Resizable(c)) return this;
         var w = width < Minimums[c] ? Minimums[c] : Math.Round(width);
-        return new GridColumns(new Dictionary<GridColumn, double>(_widths) { [c] = w });
+        return new GridColumns(new Dictionary<GridColumn, double>(widths) { [c] = w });
     }
 
     public Dictionary<string, double> ToJson() =>

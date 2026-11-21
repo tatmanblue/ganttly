@@ -5,12 +5,12 @@ namespace Ganttly.Core.Tests;
 
 public class ProjectControllerTests
 {
-    private static DateOnly D(int y, int m, int d) => new(y, m, d);
+    private static DateOnly Day(int y, int m, int d) => new(y, m, d);
 
     private static ProjectController Three() => new(new Project
     {
         Name = "p",
-        Start = D(2026, 11, 2),
+        Start = Day(2026, 11, 2),
         Tasks =
         [
             new ProjectTask { Id = 1, Name = "a", DurationDays = 2 },
@@ -25,15 +25,15 @@ public class ProjectControllerTests
         var c = Three();
         var changes = 0;
         c.Changed += (_, _) => changes++;
-        Assert.Equal(D(2026, 11, 5), c.Schedule[3].Start);
+        Assert.Equal(Day(2026, 11, 5), c.Schedule[3].Start);
         c.UpdateTask(0, t => t with { DurationDays = 4 });
-        Assert.Equal(D(2026, 11, 9), c.Schedule[3].Start);
+        Assert.Equal(Day(2026, 11, 9), c.Schedule[3].Start);
         Assert.True(c.IsDirty);
         Assert.Equal(1, changes);
         c.Undo();
-        Assert.Equal(D(2026, 11, 5), c.Schedule[3].Start);
+        Assert.Equal(Day(2026, 11, 5), c.Schedule[3].Start);
         c.Redo();
-        Assert.Equal(D(2026, 11, 9), c.Schedule[3].Start);
+        Assert.Equal(Day(2026, 11, 9), c.Schedule[3].Start);
     }
 
     [Fact]
@@ -86,11 +86,11 @@ public class ProjectControllerTests
     [Fact]
     public void The_date_parser_reads_the_formats_the_Start_column_accepts()
     {
-        var near = D(2026, 11, 2);
-        Assert.Equal(D(2026, 11, 16), DayText.Parse("11/16", near));
-        Assert.Equal(D(2027, 1, 4), DayText.Parse("Mon 1/4", near));
-        Assert.Equal(D(2026, 12, 1), DayText.Parse("2026-12-01", near));
-        Assert.Equal(D(2026, 12, 1), DayText.Parse("12/1/26", near));
+        var near = Day(2026, 11, 2);
+        Assert.Equal(Day(2026, 11, 16), DayText.Parse("11/16", near));
+        Assert.Equal(Day(2027, 1, 4), DayText.Parse("Mon 1/4", near));
+        Assert.Equal(Day(2026, 12, 1), DayText.Parse("2026-12-01", near));
+        Assert.Equal(Day(2026, 12, 1), DayText.Parse("12/1/26", near));
         Assert.Null(DayText.Parse("2/30", near));
         Assert.Equal("Mon 11/2", DayText.Format(near));
     }
@@ -101,8 +101,8 @@ public class ProjectControllerTests
         var p = SampleProject.Load();
         var back = ProjectFile.Decode(ProjectFile.Encode(p));
         Assert.Equal(ProjectFile.Encode(p), ProjectFile.Encode(back));
-        Assert.Contains(D(2026, 11, 26), back.Holidays);
-        Assert.Equal(D(2026, 12, 18), back.Deadline);
+        Assert.Contains(Day(2026, 11, 26), back.Holidays);
+        Assert.Equal(Day(2026, 12, 18), back.Deadline);
         Assert.Equal(p.Tasks, back.Tasks);
     }
 
@@ -124,7 +124,7 @@ public class ProjectControllerTests
         var p = new Project
         {
             Name = "P",
-            Start = D(2026, 11, 2),
+            Start = Day(2026, 11, 2),
             Tasks =
             [
                 new ProjectTask { Id = 1, Name = "a" },

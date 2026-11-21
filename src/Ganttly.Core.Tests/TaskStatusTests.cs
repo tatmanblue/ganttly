@@ -5,7 +5,7 @@ namespace Ganttly.Core.Tests;
 
 public class TaskStatusTests
 {
-    private const WorkStatus N = WorkStatus.NotStarted, S = WorkStatus.Started, D = WorkStatus.Done, X = WorkStatus.Cancelled;
+    private const WorkStatus NOT_STARTED = WorkStatus.NotStarted, STARTED = WorkStatus.Started, DONE = WorkStatus.Done, CANCELLED = WorkStatus.Cancelled;
 
     private static Project Plan(params WorkStatus[] under) => new()
     {
@@ -21,14 +21,14 @@ public class TaskStatusTests
     [Fact]
     public void A_summarys_status_comes_from_the_tasks_under_it()
     {
-        Assert.Equal(N, Plan(N, N).StatusAt(0));
-        Assert.Equal(S, Plan(N, S).StatusAt(0));
-        Assert.Equal(S, Plan(N, D).StatusAt(0)); // some work is done, so it has started
-        Assert.Equal(D, Plan(D, D).StatusAt(0));
-        Assert.Equal(D, Plan(D, X).StatusAt(0)); // cancelled tasks are left out
-        Assert.Equal(N, Plan(N, X).StatusAt(0));
-        Assert.Equal(X, Plan(X, X).StatusAt(0));
-        Assert.Equal(S, Plan(S, X).StatusAt(1)); // a leaf has its own status
+        Assert.Equal(NOT_STARTED, Plan(NOT_STARTED, NOT_STARTED).StatusAt(0));
+        Assert.Equal(STARTED, Plan(NOT_STARTED, STARTED).StatusAt(0));
+        Assert.Equal(STARTED, Plan(NOT_STARTED, DONE).StatusAt(0)); // some work is done, so it has started
+        Assert.Equal(DONE, Plan(DONE, DONE).StatusAt(0));
+        Assert.Equal(DONE, Plan(DONE, CANCELLED).StatusAt(0)); // cancelled tasks are left out
+        Assert.Equal(NOT_STARTED, Plan(NOT_STARTED, CANCELLED).StatusAt(0));
+        Assert.Equal(CANCELLED, Plan(CANCELLED, CANCELLED).StatusAt(0));
+        Assert.Equal(STARTED, Plan(STARTED, CANCELLED).StatusAt(1)); // a leaf has its own status
     }
 
     [Fact]
@@ -41,13 +41,13 @@ public class TaskStatusTests
             Tasks =
             [
                 new ProjectTask { Id = 1, Name = "Top" },
-                new ProjectTask { Id = 2, Name = "Middle", OutlineLevel = 1, Status = N },
-                new ProjectTask { Id = 3, Name = "Leaf A", OutlineLevel = 2, Status = D },
-                new ProjectTask { Id = 4, Name = "Leaf B", OutlineLevel = 1, Status = D },
+                new ProjectTask { Id = 2, Name = "Middle", OutlineLevel = 1, Status = NOT_STARTED },
+                new ProjectTask { Id = 3, Name = "Leaf A", OutlineLevel = 2, Status = DONE },
+                new ProjectTask { Id = 4, Name = "Leaf B", OutlineLevel = 1, Status = DONE },
             ],
         };
-        Assert.Equal(D, p.StatusAt(0));
-        Assert.Equal(D, p.StatusAt(1));
+        Assert.Equal(DONE, p.StatusAt(0));
+        Assert.Equal(DONE, p.StatusAt(1));
     }
 
     [Fact]
@@ -57,15 +57,15 @@ public class TaskStatusTests
         {
             Name = "P",
             Start = new DateOnly(2026, 11, 2),
-            Tasks = [new ProjectTask { Id = 1, Name = "A", Status = X }, new ProjectTask { Id = 2, Name = "B" }],
+            Tasks = [new ProjectTask { Id = 1, Name = "A", Status = CANCELLED }, new ProjectTask { Id = 2, Name = "B" }],
         };
         var json = ProjectFile.ToJson(p);
         var tasks = json["tasks"]!.AsArray();
         Assert.Equal("cancelled", (string?)tasks[0]!["status"]);
         Assert.False(tasks[1]!.AsObject().ContainsKey("status"));
-        Assert.Equal([X, N], ProjectFile.Decode(ProjectFile.Encode(p)).Tasks.Select(t => t.Status));
+        Assert.Equal([CANCELLED, NOT_STARTED], ProjectFile.Decode(ProjectFile.Encode(p)).Tasks.Select(t => t.Status));
 
         tasks[0]!["status"] = "paused";
-        Assert.Equal(N, ProjectFile.FromJson(JsonNode.Parse(json.ToJsonString())!.AsObject()).Tasks[0].Status);
+        Assert.Equal(NOT_STARTED, ProjectFile.FromJson(JsonNode.Parse(json.ToJsonString())!.AsObject()).Tasks[0].Status);
     }
 }

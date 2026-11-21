@@ -60,59 +60,67 @@ public static class Scheduler
 {
     public static Schedule Compute(Project project) => new Run(project).Execute();
 
-    private sealed class Run(Project p)
+    private sealed class Run
     {
-        private readonly WorkCalendar _cal = new(p.Holidays);
-        private readonly Dictionary<int, TaskDates> _done = [];
-        private readonly HashSet<int> _visiting = [];
-        private readonly Dictionary<int, int> _indexById = p.Tasks
-            .Select((t, i) => (t.Id, i))
-            .DistinctBy(x => x.Id)
-            .ToDictionary(x => x.Id, x => x.i);
+        private readonly Project project;
+        private readonly WorkCalendar calendar;
+        private readonly Dictionary<int, TaskDates> done = [];
+        private readonly HashSet<int> visiting = [];
+        private readonly Dictionary<int, int> indexById;
+
+        public Run(Project project)
+        {
+            this.project = project;
+            calendar = new WorkCalendar(project.Holidays);
+            indexById = project.Tasks
+                .Select((t, i) => (t.Id, i))
+                .DistinctBy(x => x.Id)
+                .ToDictionary(x => x.Id, x => x.i);
+        }
 
         public Schedule Execute()
         {
-            foreach (var t in p.Tasks) Dates(t.Id);
-            return new Schedule(p, _cal, _done.ToFrozenDictionary());
+            foreach (var t in project.Tasks) Dates(t.Id);
+            return new Schedule(project, calendar, done.ToFrozenDictionary());
         }
 
         /// <summary>The rows directly or indirectly under the row at index.</summary>
         private IEnumerable<int> Descendants(int index)
         {
-            var level = p.Tasks[index].OutlineLevel;
-            for (var i = index + 1; i < p.Tasks.Count && p.Tasks[i].OutlineLevel > level; i++) yield return i;
+            var level = project.Tasks[index].OutlineLevel;
+            for (var i = index + 1; i < project.Tasks.Count && project.Tasks[i].OutlineLevel > level; i++) yield return i;
         }
 
         /// <summary>The summaries above the row at index, nearest first.</summary>
         private IEnumerable<int> Ancestors(int index)
         {
-            var level = p.Tasks[index].OutlineLevel;
+            var level = project.Tasks[index].OutlineLevel;
             for (var i = index - 1; i >= 0 && level > 0; i--)
             {
-                if (p.Tasks[i].OutlineLevel < level)
+                if (project.Tasks[i].OutlineLevel < level)
                 {
                     yield return i;
-                    level = p.Tasks[i].OutlineLevel;
+                    level = project.Tasks[i].OutlineLevel;
                 }
             }
         }
 
         private TaskDates Dates(int id)
         {
-            if (_done.TryGetValue(id, out var known)) return known;
-            var index = _indexById[id];
-            var task = p.Tasks[index];
+            if (done.TryGetValue(id, out var known)) return known;
+            var index = indexById[id];
+            var task = project.Tasks[index];
             // Reached again while working it out: a loop. The caller reports it.
-            if (!_visiting.Add(id)) throw new CircularException();
+            if (!visiting.Add(id)) throw new CircularException();
             try
             {
-                var result = p.IsSummaryAt(index) ? Summary(index) : Leaf(index, task);
-                _done[id] = result;
+                var result = project.IsSummaryAt(index) ? Summary(index) : Leaf(index, task);
+                done[id] = result;
                 return result;
             }
             finally
             {
-                _visiting.Remove(id);
+                visiting.Remove(id);
             }
         }
 
@@ -121,12 +129,12 @@ public static class Scheduler
             DateOnly? start = null, finish = null;
             foreach (var i in Descendants(index))
             {
-                var d = Dates(p.Tasks[i].Id);
+                var d = Dates(project.Tasks[i].Id);
                 if (start is null || d.Start < start) start = d.Start;
                 if (finish is null || d.Finish > finish) finish = d.Finish;
             }
             // The summary's own links are applied to its rows; check them here too so a bad one shows.
-            var (_, problem) = Earliest(p.Tasks[index], []);
+            var (_, problem) = Earliest(project.Tasks[index], []);
             return new TaskDates(start!.Value, finish!.Value, IsSummary: true, Problem: problem);
         }
 
@@ -136,25 +144,25 @@ public static class Scheduler
             var (earliest, _) = Earliest(task, problems);
             foreach (var a in Ancestors(index))
             {
-                var (fromAncestor, _) = Earliest(p.Tasks[a], problems);
+                var (fromAncestor, _) = Earliest(project.Tasks[a], problems);
                 if (fromAncestor > earliest) earliest = fromAncestor;
             }
             var problem = problems.Count == 0 ? null : string.Join("; ", problems.Distinct());
-            var start = _cal.OnOrAfter(earliest);
+            var start = calendar.OnOrAfter(earliest);
             return task.IsMilestone
                 ? new TaskDates(start, start, IsMilestone: true, Problem: problem)
-                : new TaskDates(start, _cal.AddWorkdays(start, task.DurationDays - 1), Problem: problem);
+                : new TaskDates(start, calendar.AddWorkdays(start, task.DurationDays - 1), Problem: problem);
         }
 
         /// <summary>The earliest day the task's own start rules allow, and any problem with them.</summary>
         private (DateOnly Earliest, string? Problem) Earliest(ProjectTask task, List<string> problems)
         {
-            var earliest = p.Start;
+            var earliest = project.Start;
             if (task.StartNoEarlierThan is { } pinned && pinned > earliest) earliest = pinned;
             string? problem = null;
             foreach (var dep in task.Dependencies)
             {
-                if (dep.TaskId == task.Id || !_indexById.ContainsKey(dep.TaskId))
+                if (dep.TaskId == task.Id || !indexById.ContainsKey(dep.TaskId))
                 {
                     problem = dep.TaskId == task.Id ? "Depends on itself" : $"Unknown predecessor {dep.TaskId}";
                     problems.Add(problem);
@@ -175,10 +183,10 @@ public static class Scheduler
                 // that follows other work marks the end of its day, so the same applies;
                 // a free-standing milestone marks the start of its day. A milestone
                 // successor sits on the day the predecessor ends.
-                var predTask = p.Tasks[_indexById[dep.TaskId]];
+                var predTask = project.Tasks[indexById[dep.TaskId]];
                 var startOfDayMarker = pred.IsMilestone && predTask.Dependencies.IsEmpty;
-                var next = task.IsMilestone || startOfDayMarker ? pred.Finish : _cal.AddWorkdays(pred.Finish, 1);
-                var allowed = dep.LagDays == 0 ? next : _cal.AddWorkdays(next, dep.LagDays);
+                var next = task.IsMilestone || startOfDayMarker ? pred.Finish : calendar.AddWorkdays(pred.Finish, 1);
+                var allowed = dep.LagDays == 0 ? next : calendar.AddWorkdays(next, dep.LagDays);
                 if (allowed > earliest) earliest = allowed;
             }
             return (earliest, problem);

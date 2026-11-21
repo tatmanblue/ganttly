@@ -184,7 +184,7 @@ public class AppTests
         w.MouseMove(at);
         w.MouseWheel(at, new Vector(0, 1), OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control);
         w.Pump();
-        Assert.Equal(GanttLayout.DefaultDayWidth * 1.15, body.Layout!.DayWidth, 3);
+        Assert.Equal(GanttLayout.DEFAULT_DAY_WIDTH * 1.15, body.Layout!.DayWidth, 3);
     }
 
     [AvaloniaFact]
@@ -192,7 +192,7 @@ public class AppTests
     {
         var w = TestApp.Open();
         var body = w.Find<GanttBodyView>("chart-body");
-        var at = body.TranslatePoint(new Point(40, GanttLayout.RowHeight * 3.5), w)!.Value;
+        var at = body.TranslatePoint(new Point(40, GanttLayout.ROW_HEIGHT * 3.5), w)!.Value;
         w.MouseDown(at, MouseButton.Left);
         w.MouseUp(at, MouseButton.Left);
         w.Pump();

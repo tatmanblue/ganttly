@@ -16,12 +16,17 @@ namespace Ganttly.IO;
 /// Every method that writes never throws: losing a setting must not stop an
 /// open or a save.
 /// </summary>
-public sealed class AppSettings(string directory)
+public sealed class AppSettings
 {
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
+    public AppSettings(string directory)
+    {
+        Directory = directory;
+    }
+
     /// <summary>Where the settings file lives. Tests pass a temporary folder.</summary>
-    public string Directory { get; } = directory;
+    public string Directory { get; }
 
     private string FilePath => Path.Combine(Directory, "settings.json");
 

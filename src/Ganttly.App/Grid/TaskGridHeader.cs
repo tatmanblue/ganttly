@@ -13,14 +13,14 @@ namespace Ganttly.App.Grid;
 /// </summary>
 public sealed class TaskGridHeader : Border
 {
-    private readonly Dictionary<GridColumn, Panel> _cells = [];
-    private GridColumns _columns = GridColumns.Defaults;
+    private readonly Dictionary<GridColumn, Panel> cells = [];
+    private GridColumns columns = GridColumns.Defaults;
 
     /// <param name="resize">Called while dragging, and on a double-click, with the column's new width.</param>
     /// <param name="resizeEnd">Called when a drag or a double-click is done, to save the widths.</param>
     public TaskGridHeader(Action<GridColumn, double> resize, Action resizeEnd)
     {
-        Height = GanttLayout.HeaderHeight;
+        Height = GanttLayout.HEADER_HEIGHT;
         BorderBrush = GanttColors.Brush(GanttColors.WeekLine);
         BorderThickness = new Thickness(0, 0, 0, 1);
         Background = Brushes.White;
@@ -62,11 +62,11 @@ public sealed class TaskGridHeader : Border
                     HorizontalAlignment = HorizontalAlignment.Right,
                     LineAt = HorizontalAlignment.Right,
                     LineInset = 10,
-                    Start = () => _columns[col],
+                    Start = () => columns[col],
                     Drag = (start, dx) =>
                     {
                         // Shrinking is always allowed; growing stops where the chart would get too narrow.
-                        double now = _columns[col], want = start + dx, cap = now + MaxGrowth;
+                        double now = columns[col], want = start + dx, cap = now + MaxGrowth;
                         resize(col, want <= now || want <= cap ? want : Math.Max(cap, now));
                     },
                     End = resizeEnd,
@@ -79,7 +79,7 @@ public sealed class TaskGridHeader : Border
                     Reset();
                 };
             }
-            _cells[col] = cell;
+            cells[col] = cell;
             row.Children.Add(cell);
         }
     }
@@ -89,11 +89,11 @@ public sealed class TaskGridHeader : Border
 
     public GridColumns Columns
     {
-        get => _columns;
+        get => columns;
         set
         {
-            _columns = value;
-            foreach (var (col, cell) in _cells) cell.Width = value[col];
+            columns = value;
+            foreach (var (col, cell) in cells) cell.Width = value[col];
         }
     }
 }

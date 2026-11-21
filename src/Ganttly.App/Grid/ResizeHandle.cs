@@ -16,8 +16,8 @@ namespace Ganttly.App.Grid;
 /// </summary>
 public sealed class ResizeHandle : Control, ICustomHitTest
 {
-    private double _start, _downX;
-    private bool _hover, _dragging;
+    private double startValue, downX;
+    private bool hover, dragging;
 
     public ResizeHandle()
     {
@@ -40,14 +40,14 @@ public sealed class ResizeHandle : Control, ICustomHitTest
     protected override void OnPointerEntered(PointerEventArgs e)
     {
         base.OnPointerEntered(e);
-        _hover = true;
+        hover = true;
         InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
-        _hover = false;
+        hover = false;
         InvalidateVisual();
     }
 
@@ -61,9 +61,9 @@ public sealed class ResizeHandle : Control, ICustomHitTest
             DoubleClick?.Invoke();
             return;
         }
-        _start = Start();
-        _downX = e.GetPosition(null).X;
-        _dragging = true;
+        startValue = Start();
+        downX = e.GetPosition(null).X;
+        dragging = true;
         e.Pointer.Capture(this);
         InvalidateVisual();
     }
@@ -71,14 +71,14 @@ public sealed class ResizeHandle : Control, ICustomHitTest
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_dragging) Drag(_start, e.GetPosition(null).X - _downX);
+        if (dragging) Drag(startValue, e.GetPosition(null).X - downX);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (!_dragging) return;
-        _dragging = false;
+        if (!dragging) return;
+        dragging = false;
         e.Pointer.Capture(null);
         InvalidateVisual();
         End?.Invoke();
@@ -87,13 +87,13 @@ public sealed class ResizeHandle : Control, ICustomHitTest
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
-        _dragging = false;
+        dragging = false;
         InvalidateVisual();
     }
 
     public override void Render(DrawingContext context)
     {
-        var active = _hover || _dragging;
+        var active = hover || dragging;
         var width = active ? 2 : 1;
         var x = LineAt == HorizontalAlignment.Right ? Bounds.Width - width : (Bounds.Width - width) / 2;
         var color = active ? GanttColors.Muted : GanttColors.WeekLine;

@@ -13,8 +13,8 @@ public sealed class ExportOptionsDialog : DialogWindow
 {
     public ExportOptionsDialog(double screenDayWidth) : base("Export chart as PNG", new StackPanel())
     {
-        const double standard = GanttLayout.DefaultDayWidth;
-        static string Pct(double w) => $"{Math.Round(w / standard * 100)}%";
+        const double STANDARD = GanttLayout.DEFAULT_DAY_WIDTH;
+        static string Pct(double w) => $"{Math.Round(w / STANDARD * 100)}%";
 
         Standard = Option("Standard (100%)", "The same every time, whatever the screen shows.");
         Standard.IsChecked = true;
@@ -27,7 +27,7 @@ public sealed class ExportOptionsDialog : DialogWindow
         body.Children.Add(OnScreen);
 
         Cancel = AddButton("Cancel", () => Close(null));
-        Export = AddButton("Export…", () => Close(OnScreen.IsChecked == true ? screenDayWidth : standard), isDefault: true);
+        Export = AddButton("Export…", () => Close(OnScreen.IsChecked == true ? screenDayWidth : STANDARD), isDefault: true);
     }
 
     public RadioButton Standard { get; }

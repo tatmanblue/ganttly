@@ -14,8 +14,8 @@ namespace Ganttly.IO;
 /// </summary>
 public static partial class ProjectFile
 {
-    public const int FormatVersion = 1;
-    public const string Extension = "ganttly";
+    public const int FORMAT_VERSION = 1;
+    public const string EXTENSION = "ganttly";
 
     private static readonly JsonSerializerOptions Indented = new()
     {
@@ -47,7 +47,7 @@ public static partial class ProjectFile
         var json = new JsonObject
         {
             ["format"] = "ganttly",
-            ["version"] = FormatVersion,
+            ["version"] = FORMAT_VERSION,
             ["name"] = p.Name,
             ["start"] = FormatDate(p.Start),
         };
@@ -84,7 +84,7 @@ public static partial class ProjectFile
         if (Str(j["format"]) != "ganttly") throw new ProjectFileException("Not a Ganttly project file.");
         var versionNode = j["version"];
         int? version = versionNode is JsonValue v && v.TryGetValue<int>(out var n) ? n : null;
-        if (version is null || version > FormatVersion)
+        if (version is null || version > FORMAT_VERSION)
         {
             throw new ProjectFileException($"This file needs a newer Ganttly (file version {versionNode?.ToJsonString() ?? "missing"}).");
         }

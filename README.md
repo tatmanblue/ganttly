@@ -33,7 +33,7 @@ You need the [.NET 11 SDK](https://dot.net) (`src/global.json` pins 11.0.100 or 
 | `scripts/build.sh [platform]` | A self-contained release build (runs without .NET installed) in `build/<runtime>/`; prints where it is. |
 | `scripts/clean.sh` | Deletes build output and restores packages, for a build in a strange state. |
 
-`platform` is `windows`, `macos` or `linux`; it defaults to the machine you're on, for its CPU (x64 or arm64). Unlike the Flutter version, any platform can be built on any OS. The macOS build is a plain executable, not yet an `.app` bundle (see the [roadmap](docs/roadmap.md)).
+`platform` is `windows`, `macos` or `linux`; it defaults to the machine you're on, for its CPU (x64 or arm64). UAny platform can be built on any OS. The macOS build is a plain executable, not yet an `.app` bundle (see the [roadmap](docs/roadmap.md)).
 
 To use .NET directly: `cd src && dotnet build`, `dotnet test`, or `dotnet run --project Ganttly.App`. Visual Studio, Rider and VS Code (C# Dev Kit) open `src/Ganttly.slnx`.
 

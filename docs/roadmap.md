@@ -2,8 +2,6 @@
 
 ## Done (v0.1, 2026-11-21: the C# / Avalonia port)
 
-Everything in the Flutter version's v0.1 ([matt-raffel-eb/ganttly](https://github.com/matt-raffel-eb/ganttly)), ported:
-
 - Scheduling engine: working days, holidays, finish-to-start links with lag, summaries, milestones, pinned starts, deadline, link problems reported. Tested against hand-worked dates, including a holiday week.
 - Task grid editing: name, status, days, start (pin/unpin), predecessors; add, delete, indent, outdent, move; undo/redo; keyboard shortcuts.
 - Live Gantt chart: bars that skip non-working days, summary brackets, milestones, link arrows, today line, deadline column, zoom, selection shared with the grid.
